@@ -421,6 +421,13 @@
             }
         }
     </style>
+<script>
+    // Chặn truy cập bản đồ nếu chưa đăng nhập trong phiên hiện tại
+    if (sessionStorage.getItem("loggedIn") !== "true") {
+        window.location.replace("dangky.html");
+    }
+</script>
+
 </head>
 
 <body>
