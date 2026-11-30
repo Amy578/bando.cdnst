@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="bubbles">
+        <span></span><span></span><span></span>
+        <span></span><span></span><span></span>
+    </div>
+
+    <div class="container">
+        <h1>💗 Xin chào bạn!</h1>
+        <p>Vui lòng chọn tài khoản để đăng nhập</p>
+
+        <form id="loginForm">
+
+            <!-- Danh sách tài khoản đã đăng ký -->
+            <select id="accountList" required>
+                <option value="">💗 Chọn tài khoản của bạn</option>
+            </select>
+
+            <!-- Mật khẩu -->
+            <input id="loginPass" type="password" placeholder="Mật khẩu" required>
+
+            <button type="submit">Đăng nhập</button>
+
+        </form>
+
+        <p id="loginMessage"></p>
+
+        <p class="switch">
+            Chưa có tài khoản?
+            <a href="dangky.html">Đăng ký ngay</a>
+        </p>
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>

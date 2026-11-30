@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WORLD MAP - Explore The World</title>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background: #07111f;
+            color: white;
+        }
+        
+        header {
+            height: 75px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 35px;
+            background: #0b192b;
+            border-bottom: 1px solid #18344f;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #45caff;
+            letter-spacing: 2px;
+        }
+        
+        .logo span {
+            color: white;
+        }
+        
+        .status {
+            color: #48e5ad;
+            font-size: 13px;
+        }
+        
+        .container {
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            height: calc(100vh - 75px);
+        }
+        
+        .sidebar {
+            padding: 28px;
+            background: #0c1a2c;
+            border-right: 1px solid #18344f;
+            overflow-y: auto;
+        }
+        
+        .tag {
+            color: #43c9ff;
+            font-size: 12px;
+            letter-spacing: 3px;
+            margin-bottom: 15px;
+        }
+        
+        h1 {
+            font-size: 31px;
+            line-height: 1.3;
+            margin-bottom: 12px;
+        }
+        
+        .description {
+            color: #91a8bf;
+            font-size: 14px;
+            line-height: 1.7;
+            margin-bottom: 28px;
+        }
+        
+        .search-box {
+            display: flex;
+            background: #142941;
+            border: 1px solid #275070;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+        
+        .search-box input {
+            flex: 1;
+            min-width: 0;
+            padding: 14px 12px;
+            background: transparent;
+            color: white;
+            border: none;
+            outline: none;
+            font-size: 13px;
+        }
+        
+        .search-box button {
+            background: #168ec4;
+            color: white;
+            border: none;
+            padding: 0 14px;
+            cursor: pointer;
+        }
+        
+        .search-box button:hover {
+            background: #27b9ee;
+        }
+        
+        .hint {
+            color: #7793aa;
+            font-size: 11px;
+            margin-bottom: 28px;
+        }
+        
+        .section-title {
+            color: #6d91af;
+            font-size: 12px;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+        }
+        
+        .info-card {
+            padding: 18px;
+            background: #12253b;
+            border: 1px solid #24435e;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            transition: .3s;
+        }
+        
+        .info-card:hover {
+            border-color: #36c5ff;
+            transform: translateY(-3px);
+        }
+        
+        .info-card small {
+            color: #7fa1bd;
+            font-size: 11px;
+        }
+        
+        .info-card h2 {
+            margin-top: 9px;
+            font-size: 23px;
+            color: #4acaff;
+        }
+        
+        .info-card p {
+            color: #9ab1c6;
+            font-size: 12px;
+            margin-top: 8px;
+            line-height: 1.6;
+        }
+        
+        .location-info {
+            margin-top: 25px;
+            padding: 18px;
+            background: #10283b;
+            border-radius: 12px;
+            border-left: 3px solid #37c7ff;
+        }
+        
+        .location-info h3 {
+            color: #42caff;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+        
+        .location-info p {
+            color: #a7bbce;
+            font-size: 12px;
+            margin-top: 8px;
+            word-break: break-word;
+        }
+        
+        .map-area {
+            position: relative;
+            min-width: 0;
+            background: #07111f;
+        }
+        
+        #map {
+            width: 100%;
+            height: 100%;
+            background: #091827;
+        }
+        
+        .map-label {
+            position: absolute;
+            z-index: 500;
+            top: 20px;
+            left: 20px;
+            background: rgba(8, 23, 40, .92);
+            border: 1px solid #245171;
+            padding: 13px 18px;
+            border-radius: 10px;
+            color: #51caff;
+            font-size: 12px;
+            pointer-events: none;
+            backdrop-filter: blur(10px);
+        }
+        
+        .map-footer {
+            position: absolute;
+            z-index: 500;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(8, 23, 40, .92);
+            padding: 12px 16px;
+            border-radius: 9px;
+            color: #91b4ce;
+            font-size: 11px;
+            pointer-events: none;
+        }
+        
+        .leaflet-popup-content-wrapper,
+        .leaflet-popup-tip {
+            background: #10283e;
+            color: white;
+        }
+        
+        .leaflet-container {
+            font-family: Arial, sans-serif;
+        }
+        
+        @media(max-width: 750px) {
+            header {
+                padding: 0 15px;
+            }
+            .container {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto 1fr;
+                height: auto;
+                min-height: calc(100vh - 75px);
+            }
+            .sidebar {
+                padding: 20px;
+            }
+            .map-area {
+                min-height: 480px;
+            }
+            h1 {
+                font-size: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">🌍 WORLD<span> MAP</span></div>
+        <div class="status">● LIVE EXPLORATION</div>
+    </header>
+
+    <div class="container">
+
+        <aside class="sidebar">
+
+            <div class="tag">DISCOVER THE PLANET</div>
+
+            <h1>Khám phá<br>thế giới của bạn.</h1>
+
+            <p class="description">
+                Khám phá các quốc gia, thành phố và những địa điểm thú vị trên hành tinh của chúng ta.
+            </p>
+
+            <div class="search-box">
+                <input id="searchInput" type="text" placeholder="Nhập tên quốc gia, thành phố...">
+
+                <button onclick="searchPlace()">⌕ Tìm</button>
+            </div>
+
+            <p class="hint">
+                Ví dụ: Vietnam, Japan, Paris, Tokyo...
+            </p>
+
+            <div class="section-title">WORLD OVERVIEW</div>
+
+            <div class="info-card">
+                <small>🌎 HÀNH TINH</small>
+                <h2>Earth</h2>
+                <p>Ngôi nhà chung của chúng ta.</p>
+            </div>
+
+            <div class="info-card">
+                <small>🧭 TỌA ĐỘ HIỆN TẠI</small>
+                <h2 id="zoomLevel">2x</h2>
+                <p>Mức phóng to của bản đồ.</p>
+            </div>
+
+            <div class="location-info">
+                <h3>📍 ĐỊA ĐIỂM ĐÃ CHỌN</h3>
+                <p id="placeName">Chưa chọn địa điểm</p>
+                <p id="coordinates">Vĩ độ: -- | Kinh độ: --</p>
+            </div>
+
+        </aside>
+
+        <main class="map-area">
+
+            <div class="map-label">
+                🌐 INTERACTIVE WORLD MAP
+            </div>
+
+            <div id="map"></div>
+
+            <div class="map-footer">
+                Kéo để di chuyển • Cuộn để phóng to • Bấm để chọn vị trí
+            </div>
+
+        </main>
+
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // KHỞI TẠO BẢN ĐỒ THẾ GIỚI
+
+        const map = L.map('map', {
+            center: [20, 0],
+            zoom: 2,
+            minZoom: 2,
+            maxZoom: 18
+        });
+
+        // BẢN ĐỒ NỀN
+
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; OpenStreetMap &copy; CARTO',
+            subdomains: 'abcd',
+            maxZoom: 20
+        }).addTo(map);
+
+        // ICON VỊ TRÍ
+
+        const locationIcon = L.divIcon({
+            className: '',
+            html: '<div style="width:18px;height:18px;background:#37caff;border:3px solid white;border-radius:50%;box-shadow:0 0 18px #37caff;"></div>',
+            iconSize: [18, 18],
+            iconAnchor: [9, 9]
+        });
+
+        let currentMarker = null;
+
+        // CHỌN VỊ TRÍ TRÊN BẢN ĐỒ
+
+        function selectLocation(lat, lng, name = 'Vị trí đã chọn') {
+
+            if (currentMarker) {
+                map.removeLayer(currentMarker);
+            }
+
+            currentMarker = L.marker([lat, lng], {
+                icon: locationIcon
+            }).addTo(map);
+
+            currentMarker.bindPopup(
+                '<b>' + name + '</b><br>' +
+                'Vĩ độ: ' + lat.toFixed(4) +
+                '<br>Kinh độ: ' + lng.toFixed(4)
+            ).openPopup();
+
+            document.getElementById('placeName').innerText = name;
+
+            document.getElementById('coordinates').innerText =
+                'Vĩ độ: ' + lat.toFixed(4) +
+                ' | Kinh độ: ' + lng.toFixed(4);
+
+        }
+
+        // BẤM VÀO BẢN ĐỒ
+
+        map.on('click', function(e) {
+            selectLocation(e.latlng.lat, e.latlng.lng);
+        });
+
+        // CẬP NHẬT MỨC ZOOM
+
+        function updateZoom() {
+            document.getElementById('zoomLevel').innerText =
+                map.getZoom() + 'x';
+        }
+
+        map.on('zoomend', updateZoom);
+        updateZoom();
+
+        // TÌM KIẾM ĐỊA ĐIỂM
+
+        async function searchPlace() {
+
+            const input = document.getElementById('searchInput');
+            const query = input.value.trim();
+
+            if (!query) {
+                alert('Bạn hãy nhập tên địa điểm trước nhé!');
+                return;
+            }
+
+            const button = document.querySelector('.search-box button');
+            button.innerText = '...';
+            button.disabled = true;
+
+            try {
+
+                const url =
+                    'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=' +
+                    encodeURIComponent(query);
+
+                const response = await fetch(url);
+
+                if (!response.ok) {
+                    throw new Error('Search failed');
+                }
+
+                const data = await response.json();
+
+                if (data.length === 0) {
+                    alert('Không tìm thấy địa điểm. Hãy thử tên khác!');
+                    return;
+                }
+
+                const place = data[0];
+
+                const lat = Number(place.lat);
+                const lng = Number(place.lon);
+
+                map.flyTo([lat, lng], 10, {
+                    duration: 2
+                });
+
+                selectLocation(lat, lng, place.display_name);
+
+            } catch (error) {
+
+                alert('Không tìm kiếm được. Hãy kiểm tra kết nối Internet!');
+
+            } finally {
+                button.innerText = '⌕ Tìm';
+                button.disabled = false;
+            }
+        }
+
+        // NHẤN ENTER ĐỂ TÌM KIẾM
+
+        document.getElementById('searchInput')
+            .addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    searchPlace();
+                }
+            });
+    </script>
+
+</body>
+
+</html>

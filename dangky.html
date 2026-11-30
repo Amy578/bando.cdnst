@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng ký tài khoản</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="bubbles">
+        <span></span><span></span><span></span>
+        <span></span><span></span><span></span>
+    </div>
+
+    <div class="container">
+        <h1>✨ Chào mừng bạn ✨</h1>
+        <p>Hãy tạo tài khoản của riêng bạn nhé!</p>
+
+        <form id="registerForm">
+            <input id="regUser" type="text" placeholder="Tên đăng nhập" required>
+
+            <input id="regPass" type="password" placeholder="Mật khẩu" required>
+
+            <input id="confirmPass" type="password" placeholder="Xác nhận mật khẩu" required>
+
+            <button type="submit">Đăng ký ngay</button>
+        </form>
+
+        <p id="message"></p>
+
+        <p class="switch">
+            Đã có tài khoản?
+            <a href="dangnhap.html">Đăng nhập</a>
+        </p>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

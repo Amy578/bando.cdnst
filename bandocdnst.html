@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#087e8b">
+
+    <title>Bản đồ Cao đẳng Nghề Sóc Trăng</title>
+
+    <!-- Leaflet -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <!-- Leaflet Fullscreen -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.fullscreen@3.0.2/Control.FullScreen.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+         :root {
+            --primary: #087e8b;
+            --secondary: #54b8b2;
+            --background: #edf6fa;
+            --text: #29445a;
+            --muted: #8295a5;
+            --border: #e5edf1;
+            --shadow: 0 5px 25px rgba(35, 75, 96, .08);
+        }
+        
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--background);
+            color: var(--text);
+            min-height: 100vh;
+        }
+        
+        button,
+        input {
+            font-family: inherit;
+        }
+        
+        button {
+            cursor: pointer;
+            transition: .2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            filter: brightness(.96);
+        }
+        /* HEADER */
+        
+        header {
+            background: linear-gradient( 120deg, #066a78, #087e8b, #54b8b2);
+            color: white;
+            padding: 25px 5%;
+            box-shadow: 0 4px 18px #087e8b30;
+        }
+        
+        .header-content {
+            max-width: 1600px;
+            margin: auto;
+        }
+        
+        .header-content h1 {
+            font-size: 25px;
+            line-height: 1.5;
+        }
+        
+        .header-content p {
+            margin-top: 7px;
+            font-size: 13px;
+            opacity: .9;
+        }
+        
+        .header-label {
+            display: inline-block;
+            padding: 5px 11px;
+            background: #ffffff25;
+            border-radius: 20px;
+            font-size: 11px;
+            margin-bottom: 12px;
+        }
+        /* MAIN LAYOUT */
+        
+        .layout {
+            display: grid;
+            grid-template-columns: 335px minmax(0, 1fr);
+            gap: 18px;
+            max-width: 1600px;
+            margin: 22px auto;
+            padding: 0 18px;
+        }
+        
+        .panel,
+        .map-panel {
+            background: white;
+            border-radius: 18px;
+            padding: 19px;
+            box-shadow: var(--shadow);
+            min-width: 0;
+        }
+        /* SCHOOL INFORMATION */
+        
+        .school {
+            background: linear-gradient(135deg, #e0f6f3, #edf3ff);
+            padding: 17px;
+            border-radius: 14px;
+            margin-bottom: 22px;
+            line-height: 1.8;
+        }
+        
+        .school h2 {
+            color: var(--primary);
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        
+        .school p {
+            font-size: 12px;
+            overflow-wrap: anywhere;
+        }
+        
+        .school a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+        
+        .school a:hover {
+            text-decoration: underline;
+        }
+        /* SECTION */
+        
+        .section-title {
+            font-size: 15px;
+            color: var(--primary);
+            margin-bottom: 12px;
+        }
+        
+        .section {
+            margin-bottom: 22px;
+        }
+        /* SEARCH */
+        
+        .search {
+            display: flex;
+            gap: 7px;
+        }
+        
+        .search input {
+            width: 100%;
+            min-width: 0;
+            padding: 12px;
+            border: 1px solid #d5e3e9;
+            border-radius: 10px;
+            outline: none;
+            font-size: 13px;
+        }
+        
+        .search input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px #087e8b15;
+        }
+        
+        .btn {
+            border: none;
+            padding: 11px 13px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .light {
+            background: #e5f5f3;
+            color: var(--primary);
+        }
+        
+        .purple {
+            background: #eee9ff;
+            color: #7155bd;
+        }
+        
+        .orange {
+            background: #fff1df;
+            color: #b77827;
+        }
+        
+        .full {
+            width: 100%;
+            margin-top: 9px;
+        }
+        /* BUTTON GRID */
+        
+        .buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        
+        .buttons button {
+            min-height: 42px;
+        }
+        /* FACILITIES */
+        
+        .facility-list {
+            display: grid;
+            gap: 8px;
+        }
+        
+        .facility {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 11px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            transition: .2s;
+            cursor: default;
+        }
+        
+        .facility:hover {
+            background: #f0faf9;
+            border-color: #b5e1dc;
+            transform: translateX(3px);
+        }
+        
+        .facility-icon {
+            width: 43px;
+            height: 43px;
+            display: grid;
+            place-items: center;
+            background: #e2f5f2;
+            border-radius: 10px;
+            font-size: 21px;
+            flex-shrink: 0;
+        }
+        
+        .facility b {
+            font-size: 12px;
+        }
+        
+        .facility small {
+            display: block;
+            color: var(--muted);
+            margin-top: 4px;
+            font-size: 10px;
+        }
+        /* NOTE */
+        
+        .note {
+            background: #fff8e8;
+            color: #80672f;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 11px;
+            line-height: 1.7;
+            margin-top: 15px;
+        }
+        /* STATUS */
+        
+        #status {
+            background: #effafa;
+            color: var(--primary);
+            padding: 13px;
+            border-radius: 10px;
+            font-size: 12px;
+            line-height: 1.7;
+            margin-top: 15px;
+            overflow-wrap: anywhere;
+        }
+        
+        #status.error {
+            background: #fff0f0;
+            color: #cf4545;
+        }
+        
+        #status.success {
+            background: #eaf8ed;
+            color: #287c43;
+        }
+        /* MAP */
+        
+        .map-panel {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .map-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 3px 3px 15px;
+        }
+        
+        .map-title h2 {
+            color: var(--primary);
+            font-size: 17px;
+        }
+        
+        .map-title small {
+            color: var(--muted);
+            font-size: 11px;
+        }
+        
+        #map {
+            width: 100%;
+            height: 720px;
+            border-radius: 13px;
+            z-index: 1;
+            background: #e6eef1;
+        }
+        /* MAP LEGEND */
+        
+        .map-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 17px;
+            padding: 13px 5px 2px;
+            font-size: 11px;
+            color: var(--muted);
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .legend-dot {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+        }
+        
+        .school-dot {
+            background: #087e8b;
+        }
+        
+        .user-dot {
+            background: #3186e7;
+        }
+        
+        .search-dot {
+            background: #ed9b32;
+        }
+        /* FOOTER */
+        
+        footer {
+            text-align: center;
+            padding: 23px 15px;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.8;
+        }
+        /* LEAFLET POPUP */
+        
+        .leaflet-popup-content {
+            font-family: Arial, sans-serif;
+            line-height: 1.7;
+            font-size: 12px;
+        }
+        
+        .leaflet-popup-content b {
+            color: var(--primary);
+        }
+        /* MOBILE */
+        
+        @media(max-width: 1000px) {
+            .layout {
+                grid-template-columns: 290px minmax(0, 1fr);
+            }
+            #map {
+                height: 620px;
+            }
+        }
+        
+        @media(max-width: 800px) {
+            .layout {
+                grid-template-columns: 1fr;
+                margin: 14px auto;
+            }
+            header {
+                padding: 20px;
+            }
+            .header-content h1 {
+                font-size: 19px;
+            }
+            .panel,
+            .map-panel {
+                padding: 15px;
+            }
+            #map {
+                height: 530px;
+            }
+        }
+        
+        @media(max-width: 480px) {
+            .header-content h1 {
+                font-size: 17px;
+            }
+            #map {
+                height: 450px;
+            }
+            .map-title h2 {
+                font-size: 15px;
+            }
+            .map-legend {
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+
+    <header>
+        <div class="header-content">
+            <span class="header-label">🌍 HỆ THỐNG BẢN ĐỒ TRỰC TUYẾN</span>
+
+            <h1>🎓 BẢN ĐỒ TRƯỜNG CAO ĐẲNG NGHỀ SÓC TRĂNG</h1>
+
+            <p>
+                Khám phá khuôn viên • Tìm kiếm địa điểm • Định vị • Chỉ đường trực tuyến
+            </p>
+        </div>
+    </header>
+
+    <!-- MAIN -->
+
+    <div class="layout">
+
+        <!-- LEFT PANEL -->
+
+        <aside class="panel">
+
+            <!-- SCHOOL -->
+
+            <div class="school">
+
+                <h2>🏫 Trường Cao đẳng Nghề Sóc Trăng</h2>
+
+                <p>
+                    📍 176 Nam Kỳ Khởi Nghĩa, phường Sóc Trăng, TP. Cần Thơ
+                </p>
+
+                <p>
+                    ☎ <a href="tel:02993611963">0299 3611 963</a>
+                </p>
+
+                <p>
+                    🌐 <a href="https://www.svc.edu.vn" target="_blank" rel="noopener">
+                        www.svc.edu.vn
+                    </a>
+                </p>
+
+            </div>
+
+            <!-- SEARCH -->
+
+            <div class="section">
+
+                <h2 class="section-title">🔎 Tìm kiếm địa điểm</h2>
+
+                <div class="search">
+
+                    <input type="text" id="search" placeholder="Nhập địa điểm muốn tìm..." autocomplete="off">
+
+                    <button class="btn primary" onclick="searchPlace()">
+                        Tìm
+                    </button>
+
+                </div>
+
+                <button class="btn light full" onclick="goSchool()">
+                    🏫 Về vị trí trường
+                </button>
+
+            </div>
+
+            <!-- MAP FUNCTIONS -->
+
+            <div class="section">
+
+                <h2 class="section-title">🧭 Công cụ bản đồ</h2>
+
+                <div class="buttons">
+
+                    <button class="btn light" onclick="locateMe()">
+                        📍 Vị trí của tôi
+                    </button>
+
+                    <button class="btn purple" onclick="startRoute()">
+                        🧭 Tìm đường
+                    </button>
+
+                    <button class="btn light" onclick="routeToSchool()">
+                        🚗 Đến trường
+                    </button>
+
+                    <button class="btn light" onclick="clearRoute()">
+                        🧹 Xóa đường
+                    </button>
+
+                    <button class="btn light" onclick="resetMap()">
+                        🔄 Làm mới
+                    </button>
+
+                    <button class="btn orange" onclick="toggleSatellite()">
+                        🛰️ Vệ tinh
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- FACILITIES -->
+
+            <div class="section">
+
+                <h2 class="section-title">🏢 Cơ sở vật chất</h2>
+
+                <div class="facility-list">
+
+                    <div class="facility">
+                        <span class="facility-icon">🏛️</span>
+                        <div>
+                            <b>Khu hành chính</b>
+                            <small>Khu làm việc và quản lý</small>
+                        </div>
+                    </div>
+
+                    <div class="facility">
+                        <span class="facility-icon">📚</span>
+                        <div>
+                            <b>Phòng học lý thuyết</b>
+                            <small>Hệ thống phòng học</small>
+                        </div>
+                    </div>
+
+                    <div class="facility">
+                        <span class="facility-icon">🔧</span>
+                        <div>
+                            <b>Xưởng thực hành</b>
+                            <small>Khu học tập thực tế</small>
+                        </div>
+                    </div>
+
+                    <div class="facility">
+                        <span class="facility-icon">🧪</span>
+                        <div>
+                            <b>Phòng thí nghiệm</b>
+                            <small>Khu nghiên cứu và thực nghiệm</small>
+                        </div>
+                    </div>
+
+                    <div class="facility">
+                        <span class="facility-icon">🏠</span>
+                        <div>
+                            <b>Ký túc xá</b>
+                            <small>Khu lưu trú sinh viên</small>
+                        </div>
+                    </div>
+
+                    <div class="facility">
+                        <span class="facility-icon">🍜</span>
+                        <div>
+                            <b>Căn tin</b>
+                            <small>Khu ăn uống và sinh hoạt</small>
+                        </div>
+                    </div>
+
+                    <div class="facility">
+                        <span class="facility-icon">🏀</span>
+                        <div>
+                            <b>Nhà thi đấu đa năng</b>
+                            <small>Khu thể thao</small>
+                        </div>
+                    </div>
+
+                    <div class="facility">
+                        <span class="facility-icon">🌱</span>
+                        <div>
+                            <b>Khu thực nghiệm</b>
+                            <small>Khu thực hành ngoài trời</small>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="note">
+                    💡 Danh sách giới thiệu các hạng mục cơ sở vật chất. Vị trí chính xác từng công trình trong khuôn viên cần được cập nhật theo sơ đồ thực tế của trường.
+                </div>
+
+            </div>
+
+            <!-- STATUS -->
+
+            <div id="status">
+                ⏳ Đang khởi tạo bản đồ...
+            </div>
+
+        </aside>
+
+        <!-- MAP PANEL -->
+
+        <main class="map-panel">
+
+            <div class="map-title">
+
+                <h2>🌍 Bản đồ tương tác</h2>
+
+                <small>
+                    Phóng to • Thu nhỏ • Kéo bản đồ • Chọn lớp bản đồ
+                </small>
+
+            </div>
+
+            <div id="map"></div>
+
+            <div class="map-legend">
+
+                <div class="legend-item">
+                    <span class="legend-dot school-dot"></span> Trường học
+                </div>
+
+                <div class="legend-item">
+                    <span class="legend-dot user-dot"></span> Vị trí của bạn
+                </div>
+
+                <div class="legend-item">
+                    <span class="legend-dot search-dot"></span> Địa điểm tìm kiếm
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- FOOTER -->
+
+    <footer>
+        <b>BẢN ĐỒ TRƯỜNG CAO ĐẲNG NGHỀ SÓC TRĂNG</b>
+        <br> Hệ thống bản đồ trực tuyến phục vụ tra cứu và giới thiệu cơ sở vật chất của nhà trường.
+        <br> © 2026 - Bản đồ giới thiệu trường
+    </footer>
+
+    <!-- SCRIPTS -->
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/leaflet.fullscreen@3.0.2/Control.FullScreen.js"></script>
+
+    <script>
+        // ==================================
+        // 1. CẤU HÌNH
+        // ==================================
+
+        const status = document.getElementById("status");
+
+        const SCHOOL_NAME = "Trường Cao đẳng Nghề Sóc Trăng";
+
+        const SCHOOL_ADDRESS =
+            "176 Nam Kỳ Khởi Nghĩa, Sóc Trăng, Việt Nam";
+
+        // Tọa độ trung tâm dự phòng.
+        // Tọa độ marker chính thức được lấy từ kết quả tìm kiếm.
+        const DEFAULT_CENTER = [9.602, 105.973];
+
+        let schoolPoint = null;
+
+        let schoolMarker = null;
+        let searchMarker = null;
+        let userMarker = null;
+        let routeLine = null;
+
+        let routePoints = [];
+        let routeMarkers = [];
+
+        let routeMode = false;
+        let satelliteEnabled = false;
+
+        let searchController = null;
+
+        // ==================================
+        // 2. THÔNG BÁO TRẠNG THÁI
+        // ==================================
+
+        function say(message, type = "normal") {
+
+            status.textContent = message;
+
+            status.className = "";
+
+            if (type === "error") {
+                status.classList.add("error");
+            }
+
+            if (type === "success") {
+                status.classList.add("success");
+            }
+        }
+
+        // ==================================
+        // 3. KHỞI TẠO BẢN ĐỒ
+        // ==================================
+
+        const map = L.map("map", {
+            zoomControl: true,
+            scrollWheelZoom: true
+        }).setView(DEFAULT_CENTER, 14);
+
+        // Bản đồ đường phố
+
+        const street = L.tileLayer(
+            "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                maxZoom: 20,
+                attribution: "© OpenStreetMap contributors"
+            }
+        ).addTo(map);
+
+        // Bản đồ vệ tinh
+
+        const satellite = L.tileLayer(
+            "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+                maxZoom: 19,
+                attribution: "Tiles © Esri"
+            }
+        );
+
+        // Chuyển đổi lớp bản đồ
+
+        L.control.layers({
+                "🗺️ Bản đồ đường phố": street,
+                "🛰️ Ảnh vệ tinh": satellite
+            },
+            null, {
+                position: "topright"
+            }
+        ).addTo(map);
+
+        // Thanh tỷ lệ
+
+        L.control.scale({
+            imperial: false,
+            metric: true
+        }).addTo(map);
+
+        // Toàn màn hình
+
+        if (L.control.fullscreen) {
+            map.addControl(
+                new L.Control.Fullscreen({
+                    position: "topleft"
+                })
+            );
+        }
+
+        // ==================================
+        // 4. ICON TRƯỜNG HỌC
+        // ==================================
+
+        const schoolIcon = L.divIcon({
+
+            html: `
+                <div style="
+                    background:#087e8b;
+                    color:white;
+                    border:3px solid white;
+                    border-radius:50% 50% 50% 0;
+                    transform:rotate(-45deg);
+                    width:44px;
+                    height:44px;
+                    display:grid;
+                    place-items:center;
+                    box-shadow:0 3px 12px #0005;
+                ">
+                    <span style="
+                        transform:rotate(45deg);
+                        font-size:21px;
+                    ">🏫</span>
+                </div>
+            `,
+
+            iconSize: [44, 44],
+
+            iconAnchor: [22, 44],
+
+            popupAnchor: [0, -40],
+
+            className: ""
+
+        });
+
+        // ==================================
+        // 5. TÌM KIẾM ĐỊA CHỈ
+        // ==================================
+
+        async function geocode(query, signal) {
+
+            const url =
+                "https://nominatim.openstreetmap.org/search?" +
+                new URLSearchParams({
+                    format: "jsonv2",
+                    limit: "1",
+                    q: query
+                });
+
+            const response = await fetch(url, {
+                signal: signal
+            });
+
+            if (!response.ok) {
+                throw new Error("Không thể kết nối dịch vụ tìm kiếm.");
+            }
+
+            return await response.json();
+        }
+
+        // ==================================
+        // 6. TẢI VỊ TRÍ TRƯỜNG
+        // ==================================
+
+        async function loadSchool() {
+
+            say("⏳ Đang tìm vị trí trường...");
+
+            try {
+
+                const data = await geocode(
+                    SCHOOL_NAME + ", " + SCHOOL_ADDRESS
+                );
+
+                if (!data.length) {
+
+                    say(
+                        "Không tìm thấy địa chỉ trường. Bản đồ đang hiển thị vị trí trung tâm dự phòng.",
+                        "error"
+                    );
+
+                    return;
+                }
+
+                schoolPoint = [
+                    Number(data[0].lat),
+                    Number(data[0].lon)
+                ];
+
+                if (schoolMarker) {
+                    map.removeLayer(schoolMarker);
+                }
+
+                schoolMarker = L.marker(
+                    schoolPoint, {
+                        icon: schoolIcon
+                    }
+                ).addTo(map);
+
+                schoolMarker.bindPopup(`
+                    <div style="min-width:180px">
+                        <b>🏫 ${SCHOOL_NAME}</b>
+                        <br>
+                        📍 ${SCHOOL_ADDRESS}
+                        <br>
+                        ☎ 0299 3611 963
+                        <br>
+                        <a href="https://www.svc.edu.vn"
+                            target="_blank"
+                            rel="noopener">
+                            Truy cập website trường
+                        </a>
+                    </div>
+                `);
+
+                map.flyTo(schoolPoint, 17);
+
+                schoolMarker.openPopup();
+
+                say("✅ Đã tải vị trí trường thành công.", "success");
+
+            } catch (error) {
+
+                console.error(error);
+
+                say(
+                    "Không thể tải vị trí trường. Hãy kiểm tra kết nối Internet.",
+                    "error"
+                );
+
+            }
+        }
+
+        // ==================================
+        // 7. VỀ VỊ TRÍ TRƯỜNG
+        // ==================================
+
+        function goSchool() {
+
+            if (schoolMarker) {
+
+                map.flyTo(
+                    schoolMarker.getLatLng(),
+                    17
+                );
+
+                schoolMarker.openPopup();
+
+            } else {
+
+                loadSchool();
+
+            }
+
+        }
+
+        // ==================================
+        // 8. TÌM KIẾM ĐỊA ĐIỂM
+        // ==================================
+
+        async function searchPlace() {
+
+            const input =
+                document.getElementById("search");
+
+            const query = input.value.trim();
+
+            if (!query) {
+
+                say("Vui lòng nhập địa điểm cần tìm.", "error");
+
+                input.focus();
+
+                return;
+            }
+
+            if (searchController) {
+                searchController.abort();
+            }
+
+            searchController = new AbortController();
+
+            say("🔎 Đang tìm kiếm: " + query + "...");
+
+            try {
+
+                const data = await geocode(
+                    query + ", Việt Nam",
+                    searchController.signal
+                );
+
+                if (!data.length) {
+
+                    say(
+                        "Không tìm thấy địa điểm. Hãy thử từ khóa khác.",
+                        "error"
+                    );
+
+                    return;
+                }
+
+                const point = [
+                    Number(data[0].lat),
+                    Number(data[0].lon)
+                ];
+
+                if (searchMarker) {
+                    map.removeLayer(searchMarker);
+                }
+
+                searchMarker = L.marker(point)
+                    .addTo(map)
+                    .bindPopup(`
+                        <b>📍 ${query}</b>
+                        <br>
+                        ${data[0].display_name || ""}
+                    `);
+
+                map.flyTo(point, 16);
+
+                searchMarker.openPopup();
+
+                say("✅ Đã tìm thấy địa điểm: " + query, "success");
+
+            } catch (error) {
+
+                if (error.name === "AbortError") {
+                    return;
+                }
+
+                console.error(error);
+
+                say(
+                    "Lỗi tìm kiếm. Vui lòng kiểm tra kết nối Internet.",
+                    "error"
+                );
+
+            }
+        }
+
+        // Nhấn Enter để tìm kiếm
+
+        document
+            .getElementById("search")
+            .addEventListener("keydown", function(event) {
+
+                if (event.key === "Enter") {
+                    searchPlace();
+                }
+
+            });
+
+        // ==================================
+        // 9. ĐỊNH VỊ NGƯỜI DÙNG
+        // ==================================
+
+        function locateMe() {
+
+            if (!navigator.geolocation) {
+
+                say(
+                    "Trình duyệt không hỗ trợ chức năng định vị.",
+                    "error"
+                );
+
+                return;
+            }
+
+            say("📍 Đang xác định vị trí hiện tại...");
+
+            navigator.geolocation.getCurrentPosition(
+
+                function(position) {
+
+                    const point = [
+                        position.coords.latitude,
+                        position.coords.longitude
+                    ];
+
+                    if (userMarker) {
+                        map.removeLayer(userMarker);
+                    }
+
+                    userMarker = L.marker(point)
+                        .addTo(map)
+                        .bindPopup(
+                            "<b>📍 Vị trí hiện tại của bạn</b>"
+                        );
+
+                    map.flyTo(point, 17);
+
+                    userMarker.openPopup();
+
+                    say(
+                        "✅ Đã xác định vị trí của bạn.",
+                        "success"
+                    );
+
+                },
+
+                function(error) {
+
+                    let message =
+                        "Không thể xác định vị trí.";
+
+                    if (error.code === 1) {
+                        message =
+                            "Bạn chưa cấp quyền truy cập vị trí cho trình duyệt.";
+                    }
+
+                    if (error.code === 2) {
+                        message =
+                            "Không xác định được vị trí thiết bị.";
+                    }
+
+                    if (error.code === 3) {
+                        message =
+                            "Hết thời gian chờ định vị. Hãy thử lại.";
+                    }
+
+                    say(message, "error");
+
+                },
+
+                {
+                    enableHighAccuracy: true,
+                    timeout: 15000,
+                    maximumAge: 0
+                }
+
+            );
+
+        }
+
+        // ==================================
+        // 10. BẮT ĐẦU CHỌN TUYẾN ĐƯỜNG
+        // ==================================
+
+        function startRoute() {
+
+            clearRoute(false);
+
+            routeMode = true;
+
+            map.getContainer().style.cursor = "crosshair";
+
+            say(
+                "🧭 Hãy nhấn vào bản đồ để chọn điểm xuất phát, sau đó nhấn lần nữa để chọn điểm đến."
+            );
+
+        }
+
+        // ==================================
+        // 11. CHỌN ĐIỂM TRÊN BẢN ĐỒ
+        // ==================================
+
+        map.on("click", function(event) {
+
+            if (!routeMode) return;
+
+            if (routePoints.length >= 2) return;
+
+            routePoints.push(event.latlng);
+
+            const name =
+                routePoints.length === 1 ?
+                "Điểm xuất phát" :
+                "Điểm đến";
+
+            const marker = L.marker(event.latlng)
+                .addTo(map)
+                .bindPopup("<b>📍 " + name + "</b>")
+                .openPopup();
+
+            routeMarkers.push(marker);
+
+            if (routePoints.length === 1) {
+
+                say(
+                    "✅ Đã chọn điểm xuất phát. Hãy chọn điểm đến."
+                );
+
+            }
+
+            if (routePoints.length === 2) {
+
+                routeMode = false;
+
+                map.getContainer().style.cursor = "";
+
+                calculateRoute();
+
+            }
+
+        });
+
+        // ==================================
+        // 12. TÍNH TUYẾN ĐƯỜNG
+        // ==================================
+
+        async function calculateRoute() {
+
+            if (routePoints.length !== 2) return;
+
+            say("⏳ Đang tính toán tuyến đường...");
+
+            const start = routePoints[0];
+
+            const end = routePoints[1];
+
+            const url =
+                "https://router.project-osrm.org/route/v1/driving/" +
+                start.lng + "," + start.lat +
+                ";" +
+                end.lng + "," + end.lat +
+                "?overview=full&geometries=geojson";
+
+            try {
+
+                const response = await fetch(url);
+
+                if (!response.ok) {
+                    throw new Error("Lỗi kết nối dịch vụ chỉ đường.");
+                }
+
+                const data = await response.json();
+
+                if (
+                    data.code !== "Ok" ||
+                    !data.routes ||
+                    !data.routes.length
+                ) {
+
+                    say(
+                        "Không tìm được tuyến đường phù hợp.",
+                        "error"
+                    );
+
+                    return;
+                }
+
+                const route = data.routes[0];
+
+                const coordinates =
+                    route.geometry.coordinates.map(function(point) {
+
+                        return [
+                            point[1],
+                            point[0]
+                        ];
+
+                    });
+
+                routeLine = L.polyline(
+                    coordinates, {
+                        color: "#087e8b",
+                        weight: 6,
+                        opacity: .85,
+                        lineCap: "round",
+                        lineJoin: "round"
+                    }
+                ).addTo(map);
+
+                map.fitBounds(
+                    routeLine.getBounds(), {
+                        padding: [40, 40]
+                    }
+                );
+
+                const distance =
+                    (route.distance / 1000).toFixed(2);
+
+                const minutes =
+                    Math.round(route.duration / 60);
+
+                say(
+                    "✅ Đã tìm thấy tuyến đường! Khoảng cách: " +
+                    distance +
+                    " km. Thời gian ô tô ước tính: " +
+                    minutes +
+                    " phút.",
+                    "success"
+                );
+
+            } catch (error) {
+
+                console.error(error);
+
+                say(
+                    "Không tải được tuyến đường. Vui lòng thử lại sau.",
+                    "error"
+                );
+
+            }
+
+        }
+
+        // ==================================
+        // 13. CHỈ ĐƯỜNG ĐẾN TRƯỜNG
+        // ==================================
+
+        function routeToSchool() {
+
+            if (!schoolPoint) {
+
+                say(
+                    "Chưa xác định được vị trí trường. Vui lòng chờ tải bản đồ.",
+                    "error"
+                );
+
+                return;
+            }
+
+            if (!navigator.geolocation) {
+
+                say(
+                    "Trình duyệt không hỗ trợ định vị.",
+                    "error"
+                );
+
+                return;
+            }
+
+            clearRoute(false);
+
+            say("📍 Đang lấy vị trí để chỉ đường đến trường...");
+
+            navigator.geolocation.getCurrentPosition(
+
+                function(position) {
+
+                    const start = L.latLng(
+                        position.coords.latitude,
+                        position.coords.longitude
+                    );
+
+                    const end = L.latLng(
+                        schoolPoint[0],
+                        schoolPoint[1]
+                    );
+
+                    routePoints = [start, end];
+
+                    const startMarker = L.marker(start)
+                        .addTo(map)
+                        .bindPopup("📍 Vị trí hiện tại");
+
+                    const endMarker = L.marker(end, {
+                            icon: schoolIcon
+                        }).addTo(map)
+                        .bindPopup("🏫 Trường Cao đẳng Nghề Sóc Trăng");
+
+                    routeMarkers.push(startMarker, endMarker);
+
+                    calculateRoute();
+
+                },
+
+                function() {
+
+                    say(
+                        "Không lấy được vị trí. Hãy cấp quyền định vị cho trình duyệt.",
+                        "error"
+                    );
+
+                },
+
+                {
+                    enableHighAccuracy: true,
+                    timeout: 15000
+                }
+
+            );
+
+        }
+
+        // ==================================
+        // 14. XÓA TUYẾN ĐƯỜNG
+        // ==================================
+
+        function clearRoute(showMessage = true) {
+
+            routeMode = false;
+
+            routePoints = [];
+
+            map.getContainer().style.cursor = "";
+
+            if (routeLine) {
+
+                map.removeLayer(routeLine);
+
+                routeLine = null;
+
+            }
+
+            routeMarkers.forEach(function(marker) {
+
+                map.removeLayer(marker);
+
+            });
+
+            routeMarkers = [];
+
+            if (showMessage) {
+
+                say("🧹 Đã xóa tuyến đường.");
+
+            }
+
+        }
+
+        // ==================================
+        // 15. CHUYỂN BẢN ĐỒ VỆ TINH
+        // ==================================
+
+        function toggleSatellite() {
+
+            if (satelliteEnabled) {
+
+                map.removeLayer(satellite);
+
+                street.addTo(map);
+
+                satelliteEnabled = false;
+
+                say(
+                    "🗺️ Đã chuyển về bản đồ đường phố.",
+                    "success"
+                );
+
+            } else {
+
+                map.removeLayer(street);
+
+                satellite.addTo(map);
+
+                satelliteEnabled = true;
+
+                say(
+                    "🛰️ Đã chuyển sang bản đồ vệ tinh.",
+                    "success"
+                );
+
+            }
+
+        }
+
+        // ==================================
+        // 16. LÀM MỚI BẢN ĐỒ
+        // ==================================
+
+        function resetMap() {
+
+            clearRoute(false);
+
+            if (searchMarker) {
+
+                map.removeLayer(searchMarker);
+
+                searchMarker = null;
+
+            }
+
+            if (userMarker) {
+
+                map.removeLayer(userMarker);
+
+                userMarker = null;
+
+            }
+
+            document.getElementById("search").value = "";
+
+            if (schoolMarker) {
+
+                map.flyTo(
+                    schoolMarker.getLatLng(),
+                    17
+                );
+
+                schoolMarker.openPopup();
+
+            } else {
+
+                map.setView(
+                    DEFAULT_CENTER,
+                    14
+                );
+
+            }
+
+            say(
+                "🔄 Bản đồ đã được làm mới.",
+                "success"
+            );
+
+        }
+
+        // ==================================
+        // 17. KHỞI ĐỘNG HỆ THỐNG
+        // ==================================
+
+        window.addEventListener("load", function() {
+
+            setTimeout(function() {
+
+                map.invalidateSize();
+
+            }, 300);
+
+        });
+
+        loadSchool();
+    </script>
+
+</body>
+
+</html>
